@@ -40,41 +40,7 @@ GitHub
 
 ## **Architecture**
 
-**End User**
-
-HTTP / SSH
-
-**Internet Gateway**
-
-**AWS VPC**
-
-**Public Route Table**
-
-0.0.0.0/0 → IGW
-
-**Public Subnet**
-
-10.0.16.0/24
-
-**Security Group**
-
-**Ubuntu EC2**
-
-**Apache / PHP**
-
-**WordPress**
-
-**Local MySQL**
-
-Port 3306
-
-**Main Route Table**
-
-**Private Subnet**
-
-10.0.0.0/20Separate network segment
-
-Architecture based on the previously documented lab configuration.
+![AWS Cloud Architecture](screenshots/architecture.png)
 
 ## **Implementation**
 
