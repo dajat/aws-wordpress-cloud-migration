@@ -16,15 +16,7 @@ I used Terraform to provision an Ubuntu EC2 instance within an AWS VPC, configur
 
 ## **Technologies Used**
 
-AWS | EC2 | VPC
-
-Terraform | Ubuntu
-
-Apache | MySQL
-
-PHP | WordPress
-
-Linux | GitHub
+AWS | EC2 | VPC | Terraform | Ubuntu | Apache | MySQL | PHP | WordPress | Linux | GitHub
 
 ## **Architecture**
 
