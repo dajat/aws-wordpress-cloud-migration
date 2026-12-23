@@ -29,7 +29,7 @@ Linux | GitHub
 ## **Architecture**
 
 <p align="center">
-  <img src="downloads/architecture.png" width="800" alt="AWS Cloud Architecture">
+  <img src="screenshots/architecture.png" width="800" alt="AWS Cloud Architecture">
 </p>
 
 ## **Implementation**
