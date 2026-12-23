@@ -142,32 +142,3 @@ systemctl status mysql
 ## **Key Takeaways**
 
 This project demonstrated how infrastructure, networking, security, and application dependencies work together within AWS. It also reinforced the importance of reusable infrastructure, systematic troubleshooting, and validating each component before progressing to the next deployment stage.
-
-# **4. GitHub profile README entry**
-
-Add this alongside your other cloud engineering projects once the new repository is published.
-
-| Project                       | Description                                                                                                                             | Technologies                                     |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| AWS WordPress Cloud Migration | Cloud infrastructure provisioning, network segmentation, application hosting, database configuration, and connectivity troubleshooting. | AWS, Terraform, Ubuntu, Apache, MySQL, WordPress |
-
-# **5. Before uploading to GitHub**
-
-Create a `.gitignore` file to prevent sensitive configuration files from being published.
-
-```gitignore
-.terraform/
-*.tfstate
-*.tfstate.*
-*.tfvars
-*.tfvars.json
-*.pem
-*.key
-.env
-wp-config.php
-crash.log
-```
-
-Also redact passwords, AWS account details, and public IP addresses from your screenshots and video.
-
-**Portfolio recommendation:** Position this as a cloud migration lab rather than claiming a full production migration. Your screenshots confirm infrastructure deployment and WordPress responding with an installation redirect, but they do not yet demonstrate the migration of an existing website's data or final external browser validation. Once I review your video, I can update the README to reflect exactly what you accomplished.
