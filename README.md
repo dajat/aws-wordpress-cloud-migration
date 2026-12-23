@@ -40,7 +40,9 @@ GitHub
 
 ## **Architecture**
 
-![AWS Cloud Architecture](screenshots/architecture.png)
+<p align="center">
+  <img src="screenshots/architecture.png" width="800" alt="AWS Cloud Architecture">
+</p>
 
 ## **Implementation**
 
