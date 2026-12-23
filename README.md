@@ -16,32 +16,20 @@ I used Terraform to provision an Ubuntu EC2 instance within an AWS VPC, configur
 
 ## **Technologies Used**
 
-AWS
+AWS | EC2 | VPC
 
-Terraform
+Terraform | Ubuntu
 
-EC2
+Apache | MySQL
 
-VPC
+PHP | WordPress
 
-Ubuntu
-
-Apache
-
-MySQL
-
-PHP
-
-WordPress
-
-Linux
-
-GitHub
+Linux | GitHub
 
 ## **Architecture**
 
 <p align="center">
-  <img src="screenshots/architecture.png" width="800" alt="AWS Cloud Architecture">
+  <img src="architecture.png" width="800" alt="AWS Cloud Architecture">
 </p>
 
 ## **Implementation**
