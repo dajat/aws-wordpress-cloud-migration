@@ -1,4 +1,0 @@
-terraform.tfstate
-terraform.tfstate.backup
-my-key-pair.pem
-.terraform/
