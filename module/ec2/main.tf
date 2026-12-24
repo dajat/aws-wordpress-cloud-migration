@@ -9,8 +9,8 @@ data "aws_ssm_parameter" "ubuntu" {
 resource "aws_instance" "host_server" {
   ami                         = data.aws_ssm_parameter.ubuntu.value
   instance_type               = "t3.micro"
-  subnet_id                   = "subnet-017b10b6a8991b3db"
-  vpc_security_group_ids      = ["sg-0ee43b454b7b7d5c1"]
+  subnet_id                   = "your_subnet_id"
+  vpc_security_group_ids      = ["your_vpc_security_group"]
   key_name                    = var.key_name
   associate_public_ip_address = true
 
