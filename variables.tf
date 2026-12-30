@@ -29,7 +29,7 @@ variable "instance_type" {
 }
 
 variable "associate_public_ip_address" {
-  description = "Whether to assign a public IPv4 address to the instance."
+  description = "Whether to assign a public IPv4 address. Prefer private access through SSM or a bastion."
   type        = bool
-  default     = true
+  default     = false
 }
