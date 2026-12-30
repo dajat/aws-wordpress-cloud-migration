@@ -1,38 +1,32 @@
-# **AWS WordPress Cloud Migration**
+# AWS WordPress Hosting and Infrastructure Automation
 
-## **Project Overview**
+**AWS · EC2 · Terraform · Ansible · Ubuntu 24.04 · Apache · PHP · MariaDB · WordPress**
 
-I built an AWS cloud environment to host a WordPress application while implementing Infrastructure as Code, network segmentation, Linux server administration, and database connectivity.
+This project provisions an Ubuntu EC2 host with Terraform and uses Ansible to configure the web server, MariaDB database, and WordPress application. The infrastructure and application setup are separate steps so each can be validated independently.
 
-The project focused on deploying and configuring cloud infrastructure, troubleshooting technical issues, and validating application availability.
+## Scope and architecture
 
-## **Business Problem**
+Terraform provisions one EC2 instance. The VPC, subnet, security group, and EC2 key pair must already exist in the selected AWS region; this repository does not create or destroy those network resources.
 
-An organization needs to host a web application in a cloud environment with controlled network access, repeatable infrastructure deployment, and reliable application-to-database connectivity.
+Ansible configures Apache, PHP, MariaDB, and WordPress on the instance. For this learning lab, MariaDB runs on the same EC2 host as WordPress. This is a single-server demonstration, not a highly available or production architecture. A production design should use a managed database such as Amazon RDS, private networking, HTTPS, backups, patching, and a recovery plan.
 
-## **Solution**
+The EC2 instance defaults to no public IPv4 address. Use Systems Manager Session Manager or a private management host for Ansible access. If you temporarily enable a public IP for a lab, restrict SSH ingress to your own IP and do not expose the database port.
 
-I used Terraform to provision an Ubuntu EC2 instance within an AWS VPC, configured the network infrastructure, and deployed WordPress using Apache and MySQL.
+## Prerequisites
 
-## **Technologies Used**
+- Terraform 1.5 or later.
+- AWS CLI credentials configured through an AWS profile, environment, or IAM role.
+- An existing VPC subnet, security group, and EC2 key pair.
+- Ansible installed on the management host.
+- Python 3 and SSH access to the EC2 instance.
+- The `ansible.mariadb` collection and PyMySQL support for the MariaDB tasks.
 
-AWS | EC2 | VPC | Terraform | Ubuntu | Apache | MySQL | PHP | WordPress | Linux | GitHub
+## 1. Provision the EC2 host
 
-## **Architecture**
-
-<p align="center">
-  <img src="screenshots/architecture.png" width="800" alt="AWS Cloud Architecture">
-</p>
-
-## **Implementation**
-
-### **Step 1: Configure Terraform Infrastructure**
-
-I created a reusable EC2 module and separated the root module from the child module. This allowed me to manage infrastructure configuration and input variables independently.
-
-I validated the configuration using:
+Copy the example variables and replace the placeholder values:
 
 ```bash
+cp terraform.tfvars.example terraform.tfvars
 terraform init
 terraform fmt -recursive
 terraform validate
@@ -40,62 +34,97 @@ terraform plan
 terraform apply
 ```
 
-### **Step 2: Configure VPC Networking**
+The module resolves the current Ubuntu 24.04 LTS AMI through Canonical's public SSM parameter. It requires IMDSv2 and encrypts the gp3 root volume.
 
-I configured the public subnet, Internet Gateway, route table associations, and security group rules to establish connectivity to the EC2 instance.
+Review the plan before applying. EC2 resources can incur charges. When finished with the lab, run `terraform destroy` after confirming that the resources are no longer needed.
 
-### **Step 3: Configure the Ubuntu Server**
+## 2. Install the Ansible collection
 
-I connected to the EC2 instance using SSH and configured the Linux environment to support the web application.
-
-### **Step 4: Deploy WordPress**
-
-I configured Apache, PHP, and WordPress to establish the application's web hosting environment.
-
-### **Step 5: Configure MySQL**
-
-I created a dedicated database user, configured database permissions, and updated the WordPress configuration to establish database connectivity while maintaining MySQL's strong password policy.
-
-### **Step 6: Troubleshoot and Validate**
-
-I used Linux commands and AWS networking configurations to investigate application and infrastructure connectivity issues.
+Install the pinned MariaDB collection declared in the requirements file:
 
 ```bash
-nc -vz -w 5 PUBLIC_IP 22
-curl -v --connect-timeout 10 http://PUBLIC_IP
-systemctl status apache2
-systemctl status mysql
+ansible-galaxy collection install -r ansible/requirements.yml
 ```
 
-## **Challenges and Resolutions**
+The playbook uses `ansible.mariadb` for MariaDB database and user management. The older `community.mysql` collection has been renamed/deprecated; new MariaDB automation should use the `ansible.mariadb` collection. See the [Ansible MariaDB collection documentation](https://docs.ansible.com/projects/ansible/latest/collections/ansible/mariadb/).
 
-| Challenge                           | Resolution                                                                |
-| ----------------------------------- | ------------------------------------------------------------------------- |
-| Overlapping subnet CIDR             | Selected a non-overlapping CIDR block                                     |
-| Terraform module linking error      | Separated root and child modules                                          |
-| Missing `key_name` argument         | Passed the required variable to the EC2 module                            |
-| EC2 connection timeout              | Investigated route tables, subnet associations, and security groups       |
-| WordPress database connection error | Investigated database credentials and configuration                       |
-| MySQL error 1819                    | Used a password compliant with the security policy                        |
-| MySQL errors 1396 and 1410          | Corrected the database account creation and permission assignment process |
+## 3. Create and encrypt the database credentials
 
-## **Results**
+Copy the example vault variables:
 
-- Successfully provisioned an Ubuntu EC2 instance using Terraform.
-- Established SSH and HTTP connectivity during server-side testing.
-- Validated Apache and WordPress responses.
-- Received an HTTP `302` response redirecting to the WordPress installation wizard.
-- Strengthened practical skills in infrastructure deployment, networking, database administration, and root cause analysis.
+```bash
+mkdir -p ansible/group_vars/all
+cp ansible/group_vars/all/wordpress_vault.yml.example ansible/group_vars/all/wordpress_vault.yml
+```
 
-## **Key Takeaways**
+Replace the database password and WordPress authentication keys with unique random values. One way to generate a value is:
 
-This project demonstrated how infrastructure, networking, security, and application dependencies work together within AWS. It also reinforced the importance of reusable infrastructure, systematic troubleshooting, and validating each component before progressing to the next deployment stage.
+```bash
+openssl rand -base64 48
+```
 
+Encrypt the local file before running the playbook:
 
-## Terraform configuration notes
+```bash
+ansible-vault encrypt ansible/group_vars/all/wordpress_vault.yml
+```
 
-The Terraform configuration now accepts the AWS region, existing EC2 key pair name, subnet ID, security group IDs, instance type, and public-IP choice as input variables. Copy `terraform.tfvars.example` to `terraform.tfvars` and replace every example value with resources that already exist in your AWS account. The local `terraform.tfvars` file and Terraform state are ignored by Git.
+The real vault file is ignored by Git. Do not commit plaintext database credentials or an Ansible Vault password.
 
-The configuration provisions the EC2 host only. The VPC, subnet, security groups, and key pair are supplied by you and are not created or destroyed by this module. The module uses the current Ubuntu 24.04 LTS AMI from Canonical's public SSM parameter, requires IMDSv2, and encrypts the gp3 root volume.
+## 4. Generate the Ansible inventory
 
-Run `terraform fmt -recursive`, `terraform init`, `terraform validate`, and `terraform plan` before applying. For a temporary public lab, restrict SSH ingress to your own public IP. For a safer design, set `associate_public_ip_address = false` and use Systems Manager Session Manager or another private management path. The Apache, PHP, WordPress, and MySQL application setup described above is a separate configuration step; it is not currently installed by the Terraform module.
+After Terraform has applied successfully, generate the inventory from the private IP output:
+
+```bash
+bash scripts/generate-inventory.sh
+```
+
+The script writes `ansible/inventory.ini`, which is ignored by Git. The example inventory is illustrative only.
+
+Make sure your management host can reach the EC2 instance over the private network. Use your approved SSH key or agent-forwarding setup; do not copy private keys onto the server.
+
+## 5. Configure Apache, PHP, MariaDB, and WordPress
+
+Run the playbook from the repository root:
+
+```bash
+ansible-playbook -i ansible/inventory.ini ansible/wordpress.yml --ask-vault-pass
+```
+
+The playbook installs the required Ubuntu packages, starts and enables Apache and MariaDB, creates the WordPress database and least-privilege database user, downloads and extracts WordPress, deploys a protected `wp-config.php`, and enables the Apache virtual host and rewrite module.
+
+The database password and WordPress authentication keys are loaded from the encrypted vault file. Tasks that handle the database password or WordPress configuration suppress sensitive output.
+
+## 6. Verify the deployment
+
+From a host that can reach the instance:
+
+```bash
+curl -I http://WORDPRESS_HOST
+systemctl status apache2
+systemctl status mariadb
+```
+
+A new WordPress installation may return a redirect to the installation wizard. That is an expected first-run response; complete the WordPress setup through a secured connection before using the site.
+
+## Security and production limitations
+
+- The database is on the same EC2 instance for this lab; use RDS for a production workload.
+- The Apache virtual host listens on HTTP. Add TLS through an ALB/ACM or another managed certificate design before exposing the site publicly.
+- Keep the instance private where possible. If a public IP is temporarily enabled, restrict SSH to a trusted source and allow HTTP/HTTPS only as required.
+- Use unique credentials and keep the Ansible Vault file encrypted and outside source control.
+- The WordPress download URL defaults to the official latest archive. For repeatable release deployments, set `wordpress_archive_url` to a version-specific WordPress archive.
+- No AWS resources were deployed by this repository update. Run the Terraform and Ansible steps in your own AWS environment and record fresh validation evidence before describing the application as deployed.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `main.tf`, `module/ec2/` | Reusable EC2 infrastructure module |
+| `terraform.tfvars.example` | Safe Terraform input template |
+| `ansible/wordpress.yml` | Idempotent WordPress host configuration |
+| `ansible/requirements.yml` | Pinned Ansible MariaDB collection |
+| `ansible/templates/` | Apache and WordPress configuration templates |
+| `ansible/group_vars/all/wordpress_vault.yml.example` | Placeholder-only vault variable template |
+| `scripts/generate-inventory.sh` | Builds Ansible inventory from Terraform output |
+| `screenshots/architecture.png` | Project architecture diagram |
