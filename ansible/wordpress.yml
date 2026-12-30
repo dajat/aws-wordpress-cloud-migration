@@ -1,0 +1,137 @@
+---
+- name: Configure WordPress on the Ubuntu EC2 host
+  hosts: wordpress
+  become: true
+
+  vars_files:
+    - group_vars/all/wordpress_vault.yml
+
+  vars:
+    wordpress_archive_url: "https://wordpress.org/latest.tar.gz"
+    wordpress_document_root: /var/www/wordpress
+    wordpress_server_name: localhost
+
+  tasks:
+    - name: Install Apache, MariaDB, PHP, and supporting packages
+      ansible.builtin.apt:
+        name:
+          - apache2
+          - mariadb-server
+          - mariadb-client
+          - php
+          - libapache2-mod-php
+          - php-mysql
+          - php-curl
+          - php-gd
+          - php-mbstring
+          - php-xml
+          - php-zip
+          - php-intl
+          - php-soap
+          - python3-pymysql
+          - curl
+          - tar
+          - unzip
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Ensure MariaDB is enabled and running
+      ansible.builtin.service:
+        name: mariadb
+        state: started
+        enabled: true
+
+    - name: Ensure Apache is enabled and running
+      ansible.builtin.service:
+        name: apache2
+        state: started
+        enabled: true
+
+    - name: Create the WordPress database
+      ansible.mariadb.mariadb_db:
+        name: "{{ wordpress_db_name }}"
+        state: present
+        login_unix_socket: /run/mysqld/mysqld.sock
+
+    - name: Create the least-privilege WordPress database user
+      ansible.mariadb.mariadb_user:
+        name: "{{ wordpress_db_user }}"
+        password: "{{ wordpress_db_password }}"
+        priv: "{{ wordpress_db_name }}.*:ALL"
+        host: localhost
+        state: present
+        update_password: always
+        login_unix_socket: /run/mysqld/mysqld.sock
+      no_log: true
+
+    - name: Download WordPress archive
+      ansible.builtin.get_url:
+        url: "{{ wordpress_archive_url }}"
+        dest: /tmp/wordpress.tar.gz
+        mode: "0644"
+        force: false
+
+    - name: Extract WordPress into the document root
+      ansible.builtin.unarchive:
+        src: /tmp/wordpress.tar.gz
+        dest: /var/www/
+        remote_src: true
+        creates: "{{ wordpress_document_root }}/wp-settings.php"
+
+    - name: Set WordPress file ownership
+      ansible.builtin.file:
+        path: "{{ wordpress_document_root }}"
+        owner: www-data
+        group: www-data
+        recurse: true
+
+    - name: Set WordPress document root permissions
+      ansible.builtin.file:
+        path: "{{ wordpress_document_root }}"
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: "0755"
+
+    - name: Deploy the protected WordPress configuration
+      ansible.builtin.template:
+        src: templates/wp-config.php.j2
+        dest: "{{ wordpress_document_root }}/wp-config.php"
+        owner: www-data
+        group: www-data
+        mode: "0640"
+      no_log: true
+
+    - name: Configure the Apache WordPress virtual host
+      ansible.builtin.template:
+        src: templates/wordpress-vhost.conf.j2
+        dest: /etc/apache2/sites-available/wordpress.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart Apache
+
+    - name: Enable Apache rewrite module
+      ansible.builtin.command: a2enmod rewrite
+      args:
+        creates: /etc/apache2/mods-enabled/rewrite.load
+      notify: Restart Apache
+
+    - name: Enable WordPress virtual host
+      ansible.builtin.command: a2ensite wordpress.conf
+      args:
+        creates: /etc/apache2/sites-enabled/wordpress.conf
+      notify: Restart Apache
+
+    - name: Disable the default Apache virtual host
+      ansible.builtin.command: a2dissite 000-default.conf
+      args:
+        removes: /etc/apache2/sites-enabled/000-default.conf
+      notify: Restart Apache
+
+  handlers:
+    - name: Restart Apache
+      ansible.builtin.service:
+        name: apache2
+        state: restarted
