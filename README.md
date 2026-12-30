@@ -90,3 +90,12 @@ systemctl status mysql
 ## **Key Takeaways**
 
 This project demonstrated how infrastructure, networking, security, and application dependencies work together within AWS. It also reinforced the importance of reusable infrastructure, systematic troubleshooting, and validating each component before progressing to the next deployment stage.
+
+
+## Terraform configuration notes
+
+The Terraform configuration now accepts the AWS region, existing EC2 key pair name, subnet ID, security group IDs, instance type, and public-IP choice as input variables. Copy `terraform.tfvars.example` to `terraform.tfvars` and replace every example value with resources that already exist in your AWS account. The local `terraform.tfvars` file and Terraform state are ignored by Git.
+
+The configuration provisions the EC2 host only. The VPC, subnet, security groups, and key pair are supplied by you and are not created or destroyed by this module. The module uses the current Ubuntu 24.04 LTS AMI from Canonical's public SSM parameter, requires IMDSv2, and encrypts the gp3 root volume.
+
+Run `terraform fmt -recursive`, `terraform init`, `terraform validate`, and `terraform plan` before applying. For a temporary public lab, restrict SSH ingress to your own public IP. For a safer design, set `associate_public_ip_address = false` and use Systems Manager Session Manager or another private management path. The Apache, PHP, WordPress, and MySQL application setup described above is a separate configuration step; it is not currently installed by the Terraform module.

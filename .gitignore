@@ -1,0 +1,26 @@
+# Terraform state and working directories
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+
+# Local variable files; keep the example tracked
+terraform.tfvars
+*.auto.tfvars
+!terraform.tfvars.example
+
+# Local Terraform CLI config and overrides
+.terraformrc
+terraform.rc
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Sensitive local credentials
+*.pem
+*.key
+*.p12
+*.pfx
