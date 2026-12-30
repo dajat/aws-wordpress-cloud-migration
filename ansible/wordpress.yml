@@ -12,6 +12,25 @@
     wordpress_server_name: localhost
 
   tasks:
+    - name: Validate required WordPress database credentials and salts
+      ansible.builtin.assert:
+        that:
+          - wordpress_db_name is defined
+          - wordpress_db_user is defined
+          - wordpress_db_password is defined
+          - wordpress_db_password | length >= 24
+          - "'REPLACE_' not in wordpress_db_password"
+          - wordpress_auth_key | length >= 32
+          - wordpress_secure_auth_key | length >= 32
+          - wordpress_logged_in_key | length >= 32
+          - wordpress_nonce_key | length >= 32
+          - wordpress_auth_salt | length >= 32
+          - wordpress_secure_auth_salt | length >= 32
+          - wordpress_logged_in_salt | length >= 32
+          - wordpress_nonce_salt | length >= 32
+        fail_msg: "Populate the required secret values in the Ansible Vault file before running this playbook."
+      no_log: true
+
     - name: Install Apache, MariaDB, PHP, and supporting packages
       ansible.builtin.apt:
         name:
