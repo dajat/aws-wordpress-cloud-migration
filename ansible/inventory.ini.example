@@ -1,0 +1,5 @@
+# Example only. Generate the current private IP from Terraform with:
+# bash scripts/generate-inventory.sh
+
+[wordpress]
+wordpress_host ansible_host=10.0.0.10 ansible_user=ubuntu

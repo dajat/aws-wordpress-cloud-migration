@@ -1,0 +1,24 @@
+<?php
+define('DB_NAME', {{ wordpress_db_name | to_json }});
+define('DB_USER', {{ wordpress_db_user | to_json }});
+define('DB_PASSWORD', {{ wordpress_db_password | to_json }});
+define('DB_HOST', 'localhost');
+define('DB_CHARSET', 'utf8mb4');
+define('DB_COLLATE', '');
+
+define('AUTH_KEY', {{ wordpress_auth_key | to_json }});
+define('SECURE_AUTH_KEY', {{ wordpress_secure_auth_key | to_json }});
+define('LOGGED_IN_KEY', {{ wordpress_logged_in_key | to_json }});
+define('NONCE_KEY', {{ wordpress_nonce_key | to_json }});
+define('AUTH_SALT', {{ wordpress_auth_salt | to_json }});
+define('SECURE_AUTH_SALT', {{ wordpress_secure_auth_salt | to_json }});
+define('LOGGED_IN_SALT', {{ wordpress_logged_in_salt | to_json }});
+define('NONCE_SALT', {{ wordpress_nonce_salt | to_json }});
+
+$table_prefix = 'wp_';
+
+if (!defined('ABSPATH')) {
+    define('ABSPATH', __DIR__ . '/');
+}
+
+require_once ABSPATH . 'wp-settings.php';

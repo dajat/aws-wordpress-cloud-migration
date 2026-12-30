@@ -1,0 +1,15 @@
+<VirtualHost *:80>
+    ServerName {{ wordpress_server_name }}
+    DocumentRoot {{ wordpress_document_root }}
+
+    <Directory {{ wordpress_document_root }}>
+        Options FollowSymLinks
+        AllowOverride All
+        Require all granted
+    </Directory>
+
+    DirectoryIndex index.php index.html
+
+    ErrorLog ${APACHE_LOG_DIR}/wordpress-error.log
+    CustomLog ${APACHE_LOG_DIR}/wordpress-access.log combined
+</VirtualHost>
