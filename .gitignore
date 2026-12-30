@@ -24,3 +24,9 @@ override.tf.json
 *.key
 *.p12
 *.pfx
+
+# Ansible-generated inventory and vault secrets
+ansible/inventory.ini
+ansible/group_vars/all/wordpress_vault.yml
+ansible/.vault-password
+ansible.log
